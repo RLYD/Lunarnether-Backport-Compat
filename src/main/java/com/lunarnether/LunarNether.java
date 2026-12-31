@@ -1,6 +1,7 @@
 package com.lunarnether;
 
 import com.lunarnether.gen.LunarWorldGenerator;
+import com.lunarnether.gen.LunarStructureGenerator;
 import com.lunarnether.mobspawn.NetherSpawnLimiter;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.Mod;
@@ -47,6 +48,9 @@ public class LunarNether {
         // where the fast-path mixin did not run). Idempotent: skips chunks that
         // already contain lunar terrain.
         GameRegistry.registerWorldGenerator(new LunarWorldGenerator(), 0);
+        // 1.12.2 backport of the original abandoned_observatory structure.
+        // Registered after the terrain pass so the lunar surface exists first.
+        GameRegistry.registerWorldGenerator(new LunarStructureGenerator(), 1);
 
         // Client tarafı işlemleri
         if (event.getSide() == Side.CLIENT) {

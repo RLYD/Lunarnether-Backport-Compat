@@ -9,6 +9,7 @@ tile.raw_ilmenite_block.name=粗钛铁矿块
 tile.titanium_block.name=钛块
 tile.chiseled_titanium.name=雕纹钛块
 tile.cut_titanium.name=切制钛块
+tile.tuff.name=凝灰岩
 
 tile.lunar_stone_stairs.name=月岩楼梯
 tile.smooth_lunar_stone_stairs.name=平滑月岩楼梯
@@ -36,4 +37,4 @@ tile.cut_titanium_slab.name=切制钛台阶
 tile.cut_titanium_double_slab.name=切制钛双层台阶
 item.beryllium_ingot.name=铍锭
 
-itemGroup.lunarnether=月球下界
+itemGroup.lunarnether=月球下界：延续版

@@ -10,6 +10,7 @@ tile.raw_ilmenite_block.name=Raw Ilmenite Block
 tile.titanium_block.name=titanium Block
 tile.chiseled_titanium.name=Chiseled titanium
 tile.cut_titanium.name=Cut titanium
+tile.tuff.name=Tuff
 
 # Stairs
 tile.lunar_stone_stairs.name=Lunar Stone Stairs
@@ -40,4 +41,4 @@ tile.cut_titanium_slab.name=Cut titanium Slab
 tile.cut_titanium_double_slab.name=Cut titanium Double Slab
 item.beryllium_ingot.name=beryllium Ingot
 # Creative Tab
-itemGroup.lunarnether=Lunar Nether
+itemGroup.lunarnether=Lunar Nether: Continued

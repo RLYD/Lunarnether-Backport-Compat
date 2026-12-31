@@ -36,6 +36,8 @@ public class ModBlocks {
     public static Block titaniumBlock;
     public static Block chiseledtitanium;
     public static Block cuttitanium;
+    public static Block tuff;
+    public static Block rawIlmeniteBlock;
 
     // Yeni merdiven blokları
     public static Block lunarStoneStairs;
@@ -77,6 +79,8 @@ public class ModBlocks {
         titaniumBlock = registerBlock(new BaseBlock("titanium_block", Material.IRON, 5.0F, 30.0F, "pickaxe", 2, SoundType.METAL));
         chiseledtitanium = registerBlock(new BaseBlock("chiseled_titanium", Material.IRON, 5.0F, 30.0F, "pickaxe", 2, SoundType.METAL));
         cuttitanium = registerBlock(new BaseBlock("cut_titanium", Material.IRON, 5.0F, 30.0F, "pickaxe", 2, SoundType.METAL));
+        tuff = registerBlock(new BaseBlock("tuff", Material.ROCK, 1.5F, 6.0F, "pickaxe", 1, SoundType.STONE));
+        rawIlmeniteBlock = registerBlock(new BaseBlock("raw_ilmenite_block", Material.ROCK, 3.0F, 15.0F, "pickaxe", 1, SoundType.STONE));
 
         // Merdiven blokları oluşturma
         lunarStoneStairs = registerBlock(new BlockStairsBase(lunarStone.getDefaultState(), "lunar_stone_stairs"));
