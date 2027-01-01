@@ -12,9 +12,9 @@ This project continues **Lunarnether-Backport**, which is itself an unofficial 1
   - https://www.curseforge.com/minecraft/mc-mods/lunar-nether
 - 1.12.2 backport: **Lunarnether-Backport** by **Arduino Ali**
   - https://www.curseforge.com/minecraft/mc-mods/lunar-nether-backport
-- This project: **Lunarnether-Backport-Continued** (formerly published as Lunarnether-Backport-Legacy / Lunarnether-Backport-Compat)
+- This project: **Lunarnether-Backport-Continued**
   - Maintainer: **Fuskirby**
-  - https://www.curseforge.com/minecraft/mc-mods/lunar-nether-backport-compat
+  - https://www.curseforge.com/minecraft/mc-mods/lunar-nether-backport-continued
 
 ## What this continuation changes
 
@@ -76,8 +76,6 @@ Current Features:
 - New stone type, including polished and cut variants
 - 1 new Ore: Ilmenite, can be smelted into Titanium which is purely decorational
 - 1 new material: Titanium, can make building blocks just like copper
-
-NetherApi support soon! (from the original backport)
 
 ## Credits
 
