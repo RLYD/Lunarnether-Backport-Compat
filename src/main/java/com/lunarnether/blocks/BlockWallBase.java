@@ -16,7 +16,7 @@ public class BlockWallBase extends BlockWall {
         this.setCreativeTab(CreativeTabLunarNether.LUNAR_NETHER_TAB);
     }
 
-    // Tüm duvar varyantlarının Creative Tab'da görünmesi için
+
     @Override
     public void getSubBlocks(CreativeTabs itemIn, NonNullList<ItemStack> items) {
         items.add(new ItemStack(this));

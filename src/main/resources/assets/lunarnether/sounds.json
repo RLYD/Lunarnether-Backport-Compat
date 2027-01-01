@@ -7,5 +7,14 @@
         "stream": true
       }
     ]
+  },
+  "music.basalt_deltas": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "lunarnether:music/basalt_deltas",
+        "stream": true
+      }
+    ]
   }
 }

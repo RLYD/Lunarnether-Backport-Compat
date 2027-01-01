@@ -20,20 +20,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
 
-/**
- * 1.12.2 backport of the original 1.20.1 abandoned_observatory structure.
- *
- * <p>The original uses the 1.20 jigsaw structure system with a single template
- * (lunarnether:abandoned_observatory), spacing 37 chunks, separation 7 and salt
- * 69420. 1.12.2 has no jigsaw system, so this generator reproduces the same
- * random-spread placement: each 37x37-chunk region picks one chunk, and the
- * template is placed only when that chunk is generated. The template itself is
- * the converted original NBT shipped in assets/lunarnether/structures.</p>
- *
- * <p>Placement writes directly to the chunk being populated. It deliberately
- * does not call {@code World.setBlockState}, which would notify neighbours and
- * can recursively load/populate chunks during generation.</p>
- */
+
 public class LunarStructureGenerator implements IWorldGenerator {
     private static final ResourceLocation TEMPLATE = new ResourceLocation("lunarnether", "abandoned_observatory");
     private static final int SPACING = 37;
@@ -64,7 +51,7 @@ public class LunarStructureGenerator implements IWorldGenerator {
         }
     }
 
-    /** Deterministic random-spread: one candidate chunk per region. */
+
     private static int[] spreadPosition(long worldSeed, int regionX, int regionZ) {
         Random r = new Random(worldSeed + SALT + (long) regionX * 341873128712L + (long) regionZ * 132897987541L);
         int baseX = regionX * SPACING + SEPARATION;
@@ -72,7 +59,7 @@ public class LunarStructureGenerator implements IWorldGenerator {
         int span = SPACING - SEPARATION;
         int chunkX = baseX + r.nextInt(span);
         int chunkZ = baseZ + r.nextInt(span);
-        // Template is 11x13x11; offset 5 keeps it inside local x/z 5..15 of this chunk.
+
         return new int[]{chunkX, chunkZ, 5, 5};
     }
 
@@ -115,11 +102,11 @@ public class LunarStructureGenerator implements IWorldGenerator {
             int bz = (chunkZ << 4) + localZ;
             IBlockState existing = chunk.getBlockState(localX, localY, localZ);
             Block existingBlock = existing.getBlock();
-            // Never overwrite another mod's blocks or existing structures.
+
             if (existingBlock != Blocks.AIR && !LunarTerrainGenerator.isLunarBlock(existing)) {
                 continue;
             }
-            // Keep the moon's bedrock ceiling intact.
+
             if (localY <= ceilingY) {
                 continue;
             }
@@ -192,3 +179,4 @@ public class LunarStructureGenerator implements IWorldGenerator {
         return -1;
     }
 }
+

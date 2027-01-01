@@ -5,8 +5,11 @@
     "refmap": "refmap.lunarnether.json",
     "target": "@env(DEFAULT)",
     "mixins": [
-        "NetherGenMixin"
+        "NetherGenMixin",
+        "WorldBiomeMixin",
+        "ChunkBiomeMixin",
+        "TileEntityFurnaceMixin"
     ],
-    "client": ["NetherFogMixin","NetherSoundMixin","WorldProviderMixin"],
+    "client": ["NetherFogMixin","NetherSoundMixin","WorldProviderMixin","LunarLightmapMixin"],
     "server": []
 }

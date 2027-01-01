@@ -12,11 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Fast path for the vanilla / subclassed ChunkGeneratorHell. All actual logic
- * lives in LunarTerrainGenerator, which is also driven by LunarWorldGenerator
- * when another mod replaces the chunk generator entirely.
- */
+
 @Mixin(value = ChunkGeneratorHell.class)
 public class NetherGenMixin {
     @Shadow
@@ -34,3 +30,4 @@ public class NetherGenMixin {
         LunarTerrainGenerator.replaceCeiling(new PrimerBlockAccessor(primer, world.getSeed()));
     }
 }
+

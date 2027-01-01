@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [{ "item": "lunarnether:titanium_block" }],
+  "result": { "item": "lunarnether:titanium_ingot", "count": 9 }
+}

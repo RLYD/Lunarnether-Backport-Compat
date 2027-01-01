@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [{ "item": "lunarnether:raw_ilmenite_block" }],
+  "result": { "item": "lunarnether:raw_ilmenite", "count": 9 }
+}

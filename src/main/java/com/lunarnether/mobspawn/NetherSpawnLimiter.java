@@ -1,5 +1,6 @@
 package com.lunarnether.mobspawn;
 
+import com.lunarnether.gen.LunarHeight;
 import net.minecraft.entity.Entity;
 import net.minecraft.world.World;
 import net.minecraftforge.event.entity.living.LivingSpawnEvent;
@@ -16,16 +17,14 @@ public class NetherSpawnLimiter {
         Entity entity = event.getEntity();
         World world = entity.world;
 
-        // Nether boyutunu kontrol et (Nether dimension ID'si -1'dir)
-        if (world.provider.getDimension() == -1) {
-            // Y koordinatı 127'den yüksek mi kontrol et
-            if (entity.posY > 127.0) {
-                // Mob spawn'ını engelle
-                event.setResult(Result.DENY);
-                if (!world.isRemote && world.rand.nextInt(100) == 0) {
-                    LOGGER.debug("Nether'da Y:127 üzerinde mob spawn engellendi: " + entity.getName());
-                }
+
+        if (LunarHeight.isLunarPos(world, entity.posX, entity.posY, entity.posZ)) {
+
+            event.setResult(Result.DENY);
+            if (!world.isRemote && world.rand.nextInt(100) == 0) {
+                LOGGER.debug("Lunar layer mob spawn blocked: " + entity.getName());
             }
         }
     }
 }
+

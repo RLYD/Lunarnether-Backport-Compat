@@ -22,38 +22,38 @@ public class NetherSkyRenderer extends IRenderHandler {
 
     @Override
     public void render(float partialTicks, WorldClient world, Minecraft mc) {
-        // Nether'da olduğumuzu ve oyuncunun var olduğunu kontrol et
+
         if (mc.player == null || world.provider.getDimension() != -1) {
-            return; // Nether değilse veya oyuncu yoksa çizme
+            return;
         }
 
-        // Y koordinatı 127'den büyükse skybox'ı çiz
+
         if (mc.player.posY > 127.0) {
             renderCustomSkybox(partialTicks, world, mc);
         }
     }
     public float getCurrentLightLevel(WorldClient world) {
-        // Dünya zamanını al
+
         long worldTime = world.getWorldTime();
         float dayProgress = (float)(worldTime % 24000L) / 24000.0F;
 
-        // Rotasyon açısı
+
         float rotationAngle = dayProgress * 360.0F;
 
-        // Aydınlatma seviyesini hesapla
+
         float lightLevel;
         if (rotationAngle <= 180.0F) {
-            // 0-180 derece arası: karanlıktan aydınlığa geçiş
-            lightLevel = rotationAngle / 180.0F;  // 0'dan 1'e
+
+            lightLevel = rotationAngle / 180.0F;
         } else {
-            // 180-360 derece arası: aydınlıktan karanlığa geçiş
-            lightLevel = (360.0F - rotationAngle) / 180.0F;  // 1'den 0'a
+
+            lightLevel = (360.0F - rotationAngle) / 180.0F;
         }
 
         return lightLevel;
     }
     private void renderCustomSkybox(float partialTicks, WorldClient world, Minecraft mc) {
-        // OpenGL durumlarını hazırla
+
         GlStateManager.disableFog();
         GlStateManager.disableAlpha();
         GlStateManager.enableBlend();
@@ -62,75 +62,71 @@ public class NetherSkyRenderer extends IRenderHandler {
         RenderHelper.disableStandardItemLighting();
         GlStateManager.depthMask(false);
 
-        // Z-buffer kullanımını devre dışı bırak
+
         GlStateManager.disableDepth();
 
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferbuilder = tessellator.getBuffer();
 
-        // Skybox büyüklüğü
+
         float size = 100.0F;
 
-        // Dünya zamanını kullanarak skybox rotasyonu hesapla
-        long worldTime = world.getWorldTime();
-        float dayProgress = (float)(worldTime % 24000L) / 24000.0F;
 
-        // Rotasyon açısı (X ekseni etrafında dönüş için)
-        float rotationAngle = dayProgress * 360.0F;
+        float rotationAngle = LunarTime.now(world, partialTicks) * 360.0F;
 
-        // Aydınlatma seviyesini hesapla (0-180 derece arasında aydınlık, 180-360 arasında karanlık)
+
         float lightLevel;
         if (rotationAngle <= 180.0F) {
-            // 0-180 derece arası: karanlıktan aydınlığa geçiş
-            lightLevel = rotationAngle / 180.0F;  // 0'dan 1'e
+
+            lightLevel = rotationAngle / 180.0F;
         } else {
-            // 180-360 derece arası: aydınlıktan karanlığa geçiş
-            lightLevel = (360.0F - rotationAngle) / 180.0F;  // 1'den 0'a
+
+            lightLevel = (360.0F - rotationAngle) / 180.0F;
         }
 
-        // Aydınlatma seviyesini uygula
-        float ambientLight = 0.5F + (lightLevel * 1.0F);  // Minimum 0.2, maksimum 1.0
+
+        float ambientLight = 0.5F + (lightLevel * 1.0F);
         GlStateManager.color(ambientLight, ambientLight, ambientLight, 1.0F);
 
-        // Ana skybox matrisi
+
         GlStateManager.pushMatrix();
 
-        // Skybox'ı X ekseni etrafında döndür (dikey dönüş)
+
         GlStateManager.rotate(rotationAngle, 1.0F, 0.0F, 0.0F);
 
-        // Yüzleri çiz
+
         for (int i = 0; i < 6; ++i) {
             GlStateManager.pushMatrix();
 
-            // Dönüş ve çizim için yüze göre ayarlar
+
             switch (i) {
-                case 0: // NORTH
+                case 0:
                     GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
                     Minecraft.getMinecraft().getTextureManager().bindTexture(NORTH);
                     break;
-                case 1: // SOUTH
+                case 1:
                     GlStateManager.rotate(-90.0F, 1.0F, 0.0F, 0.0F);
                     Minecraft.getMinecraft().getTextureManager().bindTexture(SOUTH);
                     break;
-                case 2: // UP
+                case 2:
                     GlStateManager.rotate(180.0F, 1.0F, 0.0F, 0.0F);
                     Minecraft.getMinecraft().getTextureManager().bindTexture(UP);
                     break;
-                case 3: // DOWN
+                case 3:
                     GlStateManager.rotate(0.0F, 1.0F, 0.0F, 0.0F);
                     Minecraft.getMinecraft().getTextureManager().bindTexture(DOWN);
                     break;
-                case 4: // EAST
+                case 4:
                     GlStateManager.rotate(90.0F, 0.0F, 0.0F, 1.0F);
                     Minecraft.getMinecraft().getTextureManager().bindTexture(EAST);
                     break;
-                case 5: // WEST
+                case 5:
                     GlStateManager.rotate(-90.0F, 0.0F, 0.0F, 1.0F);
                     Minecraft.getMinecraft().getTextureManager().bindTexture(WEST);
                     break;
             }
 
-            // Kareyi çiz
+
             bufferbuilder.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
             bufferbuilder.pos(-size, -size, -size).tex(0.0D, 0.0D).endVertex();
             bufferbuilder.pos(-size, -size, size).tex(0.0D, 1.0D).endVertex();
@@ -141,17 +137,18 @@ public class NetherSkyRenderer extends IRenderHandler {
             GlStateManager.popMatrix();
         }
 
-        // Skybox matrisini kapat
+
         GlStateManager.popMatrix();
 
-        // OpenGL durumlarını geri yükle
+
         GlStateManager.enableDepth();
         GlStateManager.depthMask(true);
         GlStateManager.enableTexture2D();
         GlStateManager.enableAlpha();
         GlStateManager.disableBlend();
 
-        // Renk durumunu normal hale getir
+
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
     }
 }
+

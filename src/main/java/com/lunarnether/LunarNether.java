@@ -2,6 +2,8 @@ package com.lunarnether;
 
 import com.lunarnether.gen.LunarWorldGenerator;
 import com.lunarnether.gen.LunarStructureGenerator;
+import com.lunarnether.compat.FutureMcSmelting;
+import com.lunarnether.items.ModItems;
 import com.lunarnether.mobspawn.NetherSpawnLimiter;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.Mod;
@@ -17,12 +19,13 @@ import org.spongepowered.asm.mixin.Mixins;
 import com.lunarnether.blocks.ModBlocks;
 import net.minecraft.item.ItemStack;
 
-@Mod(modid = LunarNether.MODID, name = LunarNether.NAME, version = LunarNether.VERSION)
+@Mod(modid = LunarNether.MODID, name = LunarNether.NAME, version = LunarNether.VERSION,
+        dependencies = "required-after:nether_api")
 public class LunarNether {
 
     public static final String MODID = "lunarnether";
     public static final String NAME = "Lunar Nether";
-    public static final String VERSION = "1.0";
+    public static final String VERSION = "1.1";
 
     public static Logger logger;
 
@@ -30,51 +33,58 @@ public class LunarNether {
     public void preInit(FMLPreInitializationEvent event) {
         logger = event.getModLog();
         logger.info(NAME + " preInit.");
+        LunarConfig.load(event.getModConfigurationDirectory());
 
         Mixins.addConfiguration("mixins.lunarnether.json");
         logger.info("Lunar Nether Load Mixins.");
 
-        // NOTE: The vanilla nether registration (-1 -> DimensionType.NETHER, WorldProviderHell)
-        // is intentionally left untouched. Replacing it broke every mod that checks
-        // DimensionType.NETHER. Client-only sky/brightness hooks live in WorldProviderMixin.
+
     }
 
     @EventHandler
     public void init(FMLInitializationEvent event) {
-        // Mob spawn limiter'ı kaydet
+
         MinecraftForge.EVENT_BUS.register(new NetherSpawnLimiter());
 
-        // Generic fallback for dimensions that do not use ChunkGeneratorHell (or
-        // where the fast-path mixin did not run). Idempotent: skips chunks that
-        // already contain lunar terrain.
+
         GameRegistry.registerWorldGenerator(new LunarWorldGenerator(), 0);
-        // 1.12.2 backport of the original abandoned_observatory structure.
-        // Registered after the terrain pass so the lunar surface exists first.
+
+
         GameRegistry.registerWorldGenerator(new LunarStructureGenerator(), 1);
 
-        // Client tarafı işlemleri
+
+        com.lunarnether.compat.NetherApiCompat.register();
+
+
         if (event.getSide() == Side.CLIENT) {
             registerClientHandlers();
         }
         GameRegistry.addSmelting(
-                new ItemStack(ModBlocks.lunarStone, 1),      // Girdi: lunarStone
-                new ItemStack(ModBlocks.smoothLunarStone, 1),  // Çıktı: smoothLunarStone
-                0.7F                                         // XP miktarı
+                new ItemStack(ModBlocks.lunarStone, 1),
+                new ItemStack(ModBlocks.smoothLunarStone, 1),
+                0.7F
         );
+
+
+        GameRegistry.addSmelting(new ItemStack(ModItems.RAW_ILMENITE), new ItemStack(net.minecraft.init.Items.IRON_INGOT), 1.0F);
+        GameRegistry.addSmelting(new ItemStack(ModBlocks.berylliumOre), new ItemStack(net.minecraft.init.Items.IRON_INGOT), 1.0F);
+        GameRegistry.addSmelting(new ItemStack(ModBlocks.lunarDust), new ItemStack(net.minecraft.init.Blocks.GLASS), 0.1F);
 
         logger.info(NAME + " init aşamasında yükleniyor.");
     }
 
     @SideOnly(Side.CLIENT)
     private void registerClientHandlers() {
-        // Sky, brightness and celestial angle are handled by WorldProviderMixin.
+
         logger.info("Lunar Nether client hooks aktif.");
     }
 
     @EventHandler
     public void postInit(FMLPostInitializationEvent event) {
         logger.info(NAME + " postInit aşamasında.");
+        FutureMcSmelting.register();
         logger.info(NAME + " " + VERSION + " başarıyla yüklendi!");
 
     }
 }
+

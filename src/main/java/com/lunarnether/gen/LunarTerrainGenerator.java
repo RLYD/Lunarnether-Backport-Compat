@@ -8,36 +8,28 @@ import net.minecraft.world.gen.NoiseGeneratorPerlin;
 
 import java.util.Random;
 
-/**
- * Generator-agnostic lunar terrain pass.
- *
- * <p>The pass only reads and writes through a {@link BlockAccessor}, so the
- * exact same code drives the fast path (ChunkGeneratorHell.prepareHeights /
- * buildSurfaces via mixin) and the generic fallback path (IWorldGenerator on
- * an already generated chunk). It never overwrites blocks that belong to other
- * mods: natural terrain is only written into air, and only vanilla bedrock is
- * converted into astral rock.</p>
- */
+
 public final class LunarTerrainGenerator {
     private LunarTerrainGenerator() {
     }
 
-    // ---- vertical layout (relative to the detected bedrock ceiling) ----
-    /** Vanilla nether bedrock ceiling top; also the fallback when no ceiling is found. */
+
     public static final int DEFAULT_CEILING_Y = 127;
-    /** Raised above the ceiling before the height noise is applied (127 + 13 = 140). */
+
     private static final int FLAT_RAISE = 13;
-    /** Maximum additional height noise can add on top of the flat level. */
+
     private static final int MAX_RAISE = 48;
-    /** How deep the noise is allowed to carve below the flat level. */
-    private static final int MAX_DEPRESSION = 3;
-    /** Number of bedrock layers at the top of the ceiling that are converted. */
+
+    private static final int MAX_DEPRESSION = 12;
+
     private static final int CEILING_THICKNESS = 5;
 
-    // ---- noise / decoration ----
+
     private static final long NOISE_SALT = 83749837L;
     private static final double PERLIN_SCALE = 0.25D;
-    private static final double PERLIN_AMPLITUDE = 0.25D;
+
+
+    private static final double PERLIN_AMPLITUDE = 16.0D;
     private static final double CRATER_CHANCE = 0.007D;
     private static final int MIN_CRATER_RADIUS = 3;
     private static final int MAX_CRATER_RADIUS = 12;
@@ -45,18 +37,13 @@ public final class LunarTerrainGenerator {
     private static final double BERYLLIUM_CHANCE = 0.3D;
     private static final double BERYLLIUM_VEIN_CHANCE = 0.05D;
 
-    /**
-     * Finds the lunar base height for this chunk. Uses the actual bedrock
-     * ceiling when one exists (the classic 123..127 range is normalised back to
-     * 127 so the vanilla look is unchanged), otherwise falls back to the
-     * classic value. Other mods are free to move or remove the ceiling.
-     */
+
     public static int detectCeilingY(BlockAccessor a) {
         int top = Math.min(a.maxY(), DEFAULT_CEILING_Y + 96);
         int bottom = Math.max(1, DEFAULT_CEILING_Y - 64);
         int found = -1;
-        // Sample a 4x4 grid of columns; the ceiling is essentially solid, so this
-        // is representative and far cheaper than scanning every column.
+
+
         for (int sx = 0; sx < 16; sx += 4) {
             for (int sz = 0; sz < 16; sz += 4) {
                 for (int y = top; y >= bottom; y--) {
@@ -72,14 +59,14 @@ public final class LunarTerrainGenerator {
         if (found == -1) {
             return DEFAULT_CEILING_Y;
         }
-        // Normalise small variations of the vanilla ceiling (holes in y=127 etc).
+
         if (found >= DEFAULT_CEILING_Y - (CEILING_THICKNESS - 1) && found <= DEFAULT_CEILING_Y) {
             return DEFAULT_CEILING_Y;
         }
         return found;
     }
 
-    /** True if the chunk already carries lunar terrain (fast path or a previous fallback run). */
+
     public static boolean containsLunarTerrain(BlockAccessor a) {
         int top = Math.min(a.maxY(), DEFAULT_CEILING_Y + MAX_RAISE + FLAT_RAISE + 16);
         int bottom = Math.max(1, DEFAULT_CEILING_Y - 8);
@@ -95,7 +82,7 @@ public final class LunarTerrainGenerator {
         return false;
     }
 
-    /** Runs the terrain pass and returns the ceiling height that was used. */
+
     public static int generateTerrain(BlockAccessor a, int chunkX, int chunkZ) {
         final IBlockState air = Blocks.AIR.getDefaultState();
         final IBlockState lunarDust = ModBlocks.lunarDust.getDefaultState();
@@ -106,7 +93,7 @@ public final class LunarTerrainGenerator {
         final int flatY = ceilingY + FLAT_RAISE;
         final int topLimit = Math.min(a.maxY(), flatY + MAX_RAISE);
 
-        // Background: fill air between the ceiling and the flat baseline with lunar stone.
+
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 for (int y = ceilingY; y <= flatY; y++) {
@@ -117,7 +104,7 @@ public final class LunarTerrainGenerator {
             }
         }
 
-        // Continuous height noise: same seed for every chunk keeps chunk borders seamless.
+
         final int border = 4;
         final int gridSize = 16 + 2 * border;
         double[][] noiseGrid = new double[gridSize][gridSize];
@@ -134,7 +121,7 @@ public final class LunarTerrainGenerator {
             }
         }
 
-        // Smoothing passes.
+
         for (int pass = 0; pass < 3; pass++) {
             double[][] smoothedGrid = new double[gridSize][gridSize];
             for (int i = 0; i < gridSize; i++) {
@@ -166,7 +153,7 @@ public final class LunarTerrainGenerator {
             }
         }
 
-        // Height field.
+
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 double noiseValue = heightMap[x][z];
@@ -186,7 +173,7 @@ public final class LunarTerrainGenerator {
                         }
                     }
                 } else if (finalHeight < flatY) {
-                    // Carve only our own lunar material; never dig out other mods' blocks.
+
                     for (int y = finalHeight + 1; y <= flatY; y++) {
                         if (isLunarBlock(a.get(x, y, z))) {
                             a.set(x, y, z, air);
@@ -203,7 +190,7 @@ public final class LunarTerrainGenerator {
             }
         }
 
-        // Remove floating lunar blocks that have no lateral support.
+
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 for (int y = ceilingY + 1; y < topLimit; y++) {
@@ -225,7 +212,7 @@ public final class LunarTerrainGenerator {
             }
         }
 
-        // Fill small basins.
+
         for (int x = 1; x < 15; x++) {
             for (int z = 1; z < 15; z++) {
                 for (int y = flatY - MAX_DEPRESSION; y <= flatY; y++) {
@@ -243,7 +230,7 @@ public final class LunarTerrainGenerator {
             }
         }
 
-        // Exposed lunar stone becomes dust on top.
+
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 for (int y = ceilingY + 1; y < topLimit; y++) {
@@ -257,14 +244,13 @@ public final class LunarTerrainGenerator {
             }
         }
 
-        // Per-chunk, thread-safe random derived from world seed and chunk coordinates.
+
         Random random = new Random(chunkSeed(a.worldSeed(), chunkX, chunkZ));
 
         generateBerylliumVeins(a, random, berylliumOre, lunarStone, ceilingY, flatY, topLimit);
         generateCraters(a, chunkX, chunkZ, random, berylliumOre, lunarDust, lunarStone, ceilingY, flatY, topLimit, air);
 
-        // 1.20.1 features: ilmenite boulder (geode), small moon/tuff/ore rocks, tuff and
-        // obsidian ore veins, and moon caves. They only touch lunar blocks or air.
+
         generateBoulders(a, random, ceilingY, topLimit, lunarStone, lunarDust, berylliumOre);
         generateExtraOres(a, random, ceilingY, flatY, lunarStone);
         generateSmallRocks(a, random, ceilingY, topLimit, lunarStone, lunarDust, berylliumOre);
@@ -273,14 +259,7 @@ public final class LunarTerrainGenerator {
         return ceilingY;
     }
 
-    // ---------------------------------------------------------------------
-    // Features ported from the original 1.20.1 worldgen
-    // ---------------------------------------------------------------------
 
-    /**
-     * Original "boulder": a geode of raw ilmenite / lunar stone / ilmenite ore.
-     * Config: rarity 1/16, radius ~4, crack chance 0.5, filling raw_ilmenite_block.
-     */
     private static void generateBoulders(BlockAccessor a, Random random, int ceilingY, int topLimit,
                                          IBlockState lunarStone, IBlockState lunarDust, IBlockState ore) {
         if (random.nextInt(16) != 0) {
@@ -301,7 +280,7 @@ public final class LunarTerrainGenerator {
                         continue;
                     }
                     double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-                    // noisy shell using the per-chunk RNG for a geode-like outline
+
                     double shell = radius - 0.35D - random.nextDouble() * 0.7D;
                     if (dist > radius) {
                         continue;
@@ -335,11 +314,7 @@ public final class LunarTerrainGenerator {
         }
     }
 
-    /**
-     * Original ore_nether_tuff (height 128..132, rare) and ore_nether_obsidian
-     * (height 120..124 in 1.20; mapped into the lunar layer here so it is not
-     * buried under the 1.12.2 bedrock ceiling).
-     */
+
     private static void generateExtraOres(BlockAccessor a, Random random, int ceilingY, int flatY, IBlockState lunarStone) {
         IBlockState tuff = ModBlocks.tuff.getDefaultState();
         IBlockState obsidian = Blocks.OBSIDIAN.getDefaultState();
@@ -362,7 +337,7 @@ public final class LunarTerrainGenerator {
         }
     }
 
-    /** Small random blob replacement (approximation of the original ore feature). */
+
     private static void replaceVein(BlockAccessor a, Random random, int sx, int sy, int sz, int size,
                                     IBlockState target, Block[] replaceable, Block[] never) {
         double x = sx, y = sy, z = sz;
@@ -394,10 +369,7 @@ public final class LunarTerrainGenerator {
         }
     }
 
-    /**
-     * Original small_moonstone_rock (1/8), small_ore_rock (1/24) and
-     * small_tuff_rock (1/12): small boulder clusters on the lunar surface.
-     */
+
     private static void generateSmallRocks(BlockAccessor a, Random random, int ceilingY, int topLimit,
                                            IBlockState lunarStone, IBlockState lunarDust, IBlockState ore) {
         if (random.nextInt(8) == 0) {
@@ -442,60 +414,96 @@ public final class LunarTerrainGenerator {
         }
     }
 
-    /** Original moon_cave carver: sparse caves in the lunar layer, never touching other mods' blocks. */
+
     private static void generateMoonCaves(BlockAccessor a, Random random, int ceilingY, int topLimit,
                                           IBlockState lunarStone, IBlockState lunarDust, IBlockState ore) {
-        if (random.nextInt(20) != 0) {
+        if (random.nextDouble() >= 0.05D) {
             return;
         }
+        int yMin = ceilingY + 1;
+        int yMax = Math.min(255, topLimit);
+        if (yMax - yMin < 6) {
+            return;
+        }
+        double yScale = 0.1D + random.nextDouble() * 0.8D;
+        double hRadius = 0.7D + random.nextDouble() * 0.7D;
+        double vRadius = 0.8D + random.nextDouble() * 0.5D;
+        double floorLevel = -1.0D + random.nextDouble() * 0.6D;
+
         int caves = 1 + random.nextInt(2);
-        for (int i = 0; i < caves; i++) {
-            double x = 2 + random.nextInt(12);
-            double z = 2 + random.nextInt(12);
-            double y = ceilingY + 4 + random.nextInt(Math.max(1, topLimit - ceilingY - 8));
-            double dirX = (random.nextDouble() - 0.5D) * 0.6D;
-            double dirY = (random.nextDouble() - 0.5D) * 0.4D;
-            double dirZ = (random.nextDouble() - 0.5D) * 0.6D;
-            int length = 12 + random.nextInt(18);
-            double radius = 1.2D + random.nextDouble() * 1.3D;
+        for (int n = 0; n < caves; n++) {
+            int type = random.nextInt(4);
+            int x = 3 + random.nextInt(10);
+            int z = 3 + random.nextInt(10);
+            int surfaceY = findSurfaceHeight(a, x, z, ceilingY, yMax);
+            if (surfaceY <= ceilingY + 2) surfaceY = ceilingY + 8;
+            double y;
+            double dirY;
+            if (type <= 1) {
+
+                y = surfaceY + 2;
+                dirY = -(0.15D + random.nextDouble() * 0.35D) * yScale;
+            } else {
+                y = ceilingY + 5 + random.nextDouble() * Math.max(1, (surfaceY - ceilingY - 10));
+                dirY = (random.nextDouble() - 0.5D) * 0.35D * yScale;
+            }
+            double dirX = (random.nextDouble() - 0.5D) * 0.9D;
+            double dirZ = (random.nextDouble() - 0.5D) * 0.9D;
+            if (Math.abs(dirX) + Math.abs(dirZ) < 0.25D) dirX = 0.5D;
+            int length = 30 + random.nextInt(45);
+            double radius = (1.1D + random.nextDouble() * 1.2D) * hRadius;
+
             for (int step = 0; step < length; step++) {
-                int cr = (int) Math.ceil(radius);
+                double rx = radius * hRadius;
+                double ry = radius * vRadius * (yScale + 0.25D);
+                double rz = radius * hRadius;
+                double growth = 1.0D + (step < 6 ? (6 - step) * 0.08D : 0.0D);
+                int cr = (int) Math.ceil(Math.max(rx, Math.max(ry, rz)) * growth);
                 for (int dx = -cr; dx <= cr; dx++) {
                     for (int dy = -cr; dy <= cr; dy++) {
                         for (int dz = -cr; dz <= cr; dz++) {
-                            double d = dx * dx + dy * dy + dz * dz;
-                            if (d > radius * radius) {
-                                continue;
+                            double nx = dx / (rx * growth);
+                            double ny = dy / (ry * growth);
+                            double nz = dz / (rz * growth);
+                            double dist2 = nx * nx + ny * ny + nz * nz;
+                            if (dist2 > 1.0D) continue;
+                            double nyRaw = (double) dy / (ry * growth);
+
+                            if (nyRaw < floorLevel) {
+                                if (nyRaw < -1.0D || dist2 > 0.85D) continue;
                             }
                             int bx = (int) Math.round(x) + dx;
                             int by = (int) Math.round(y) + dy;
                             int bz = (int) Math.round(z) + dz;
-                            if (bx < 0 || bx > 15 || bz < 0 || bz > 15 || by <= ceilingY || by > topLimit) {
-                                continue;
-                            }
+                            if (bx < 0 || bx > 15 || bz < 0 || bz > 15 || by < yMin || by > yMax) continue;
                             Block cur = a.get(bx, by, bz).getBlock();
-                            if (cur == ModBlocks.lunarStone || cur == ModBlocks.lunarDust || cur == ModBlocks.berylliumOre) {
+
+                            if (cur == ModBlocks.lunarStone || cur == ModBlocks.lunarDust
+                                    || cur == ModBlocks.berylliumOre || cur == ModBlocks.tuff
+                                    || cur == Blocks.OBSIDIAN) {
                                 a.set(bx, by, bz, Blocks.AIR.getDefaultState());
                             }
                         }
                     }
                 }
-                x += dirX + (random.nextDouble() - 0.5D) * 0.4D;
-                y += dirY + (random.nextDouble() - 0.5D) * 0.3D;
-                z += dirZ + (random.nextDouble() - 0.5D) * 0.4D;
-                if (x < 1 || x > 14 || z < 1 || z > 14 || y < ceilingY + 2 || y > topLimit - 1) {
-                    break;
-                }
-                radius += (random.nextDouble() - 0.5D) * 0.25D;
-                radius = Math.max(0.8D, Math.min(3.0D, radius));
+                dirX += (random.nextDouble() - 0.5D) * 0.28D;
+                dirY += (random.nextDouble() - 0.5D) * 0.14D;
+                dirZ += (random.nextDouble() - 0.5D) * 0.28D;
+                double dl = Math.sqrt(dirX * dirX + dirY * dirY + dirZ * dirZ);
+                if (dl < 1e-4D) dl = 1.0D;
+                dirX /= dl; dirY /= dl; dirZ /= dl;
+                x += dirX;
+                y += dirY;
+                z += dirZ;
+                if (x < 1 || x > 14 || z < 1 || z > 14) break;
+                if (type > 1 && (y < ceilingY + 2 || y > surfaceY - 2)) dirY = -dirY;
+                radius += (random.nextDouble() - 0.5D) * 0.22D;
+                radius = Math.max(0.9D, Math.min(2.8D, radius));
             }
         }
     }
 
-    /**
-     * Converts the detected bedrock ceiling into astral rock. Only vanilla
-     * bedrock is touched, so other mods' structures and blocks are preserved.
-     */
+
     public static void replaceCeiling(BlockAccessor a) {
         int ceilingY = detectCeilingY(a);
         IBlockState astralRock = ModBlocks.astralrock.getDefaultState();
@@ -511,10 +519,7 @@ public final class LunarTerrainGenerator {
         }
     }
 
-    /**
-     * Full pass on a world chunk (fallback path). Skips chunks that already
-     * have lunar terrain from the fast path or a previous run.
-     */
+
     public static boolean generateWorldChunk(BlockAccessor a, int chunkX, int chunkZ) {
         if (containsLunarTerrain(a)) {
             return false;
@@ -569,7 +574,7 @@ public final class LunarTerrainGenerator {
                         }
                     }
 
-                    // Crater rim: only fills air, never overwrites existing blocks.
+
                     if (distance > radius * 0.8D) {
                         double rimHeight = (radius - distance) / (radius * 0.2D);
                         rimHeight = Math.min(rimHeight, 1.5D);
@@ -677,17 +682,14 @@ public final class LunarTerrainGenerator {
                 || block == ModBlocks.berylliumOre || block == ModBlocks.astralrock;
     }
 
-    /**
-     * True when the chunk already carries a lunar surface above the ceiling.
-     * Used by the structure generator so structures only place on generated moon terrain.
-     */
+
     public static boolean hasLunarSurface(net.minecraft.world.chunk.Chunk chunk, int chunkX, int chunkZ,
                                           net.minecraft.world.World world) {
         if (chunk == null) {
             return false;
         }
-        // Sample the chunk's local storage directly; never touch the World block API
-        // from inside chunk population.
+
+
         for (int x = 0; x < 16; x += 3) {
             for (int z = 0; z < 16; z += 3) {
                 for (int y = DEFAULT_CEILING_Y + FLAT_RAISE; y <= Math.min(255, DEFAULT_CEILING_Y + FLAT_RAISE + MAX_RAISE); y++) {
@@ -707,3 +709,4 @@ public final class LunarTerrainGenerator {
         return seed;
     }
 }
+

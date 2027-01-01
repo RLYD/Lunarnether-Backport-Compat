@@ -1,5 +1,6 @@
 package com.lunarnether.mixin;
 
+import com.lunarnether.gen.LunarHeight;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.EntityRenderer;
 import net.minecraft.client.renderer.GlStateManager;
@@ -17,24 +18,24 @@ public class NetherFogMixin {
         Minecraft mc = Minecraft.getMinecraft();
         Entity entity = mc.getRenderViewEntity();
 
-        if (entity != null && entity.world.provider.getDimension() == -1 && entity.posY >= 127.0D) {
-            // Sisi devre dışı bırak ama metodu iptal etme
+        if (entity != null && LunarHeight.isLunarPos(entity.world, entity.posX, entity.posY, entity.posZ)) {
+
             GlStateManager.disableFog();
-            // ci.cancel() satırını kaldırdık - böylece meteod devam edecek
+
         }
     }
 
-    // Alternatif yaklaşım: RETURN noktasında inject yaparak orijinal işlemi yapmasına izin ver
-    // ama sonra sisi tekrar kapat
+
     @Inject(method = "setupFog", at = @At("RETURN"))
     private void ensureNoFogInHighNether(int fogMode, float partialTicks, CallbackInfo ci) {
         Minecraft mc = Minecraft.getMinecraft();
         Entity entity = mc.getRenderViewEntity();
 
-        if (entity != null && entity.world.provider.getDimension() == -1 && entity.posY >= 127.0D) {
-            // Metodun sonunda sisi tekrar devre dışı bırak
-            // (eğer metod içinde tekrar aktif edildiyse)
+        if (entity != null && LunarHeight.isLunarPos(entity.world, entity.posX, entity.posY, entity.posZ)) {
+
+
             GlStateManager.disableFog();
         }
     }
 }
+

@@ -15,6 +15,7 @@ public class BaseBlock extends Block {
         this.setResistance(resistance);
         this.setHarvestLevel(tool, harvestLevel);
         this.setCreativeTab(CreativeTabLunarNether.LUNAR_NETHER_TAB);
-        this.setSoundType(sound); // Assign the sound type here
+        this.setSoundType(sound);
     }
 }
+

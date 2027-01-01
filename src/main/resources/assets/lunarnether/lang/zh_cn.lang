@@ -36,5 +36,11 @@ tile.titanium_double_slab.name=钛双层台阶
 tile.cut_titanium_slab.name=切制钛台阶
 tile.cut_titanium_double_slab.name=切制钛双层台阶
 item.beryllium_ingot.name=铍锭
+item.raw_ilmenite.name=粗钛铁矿
+item.titanium_ingot.name=钛锭
+item.titanium_nugget.name=钛粒
+item.lunar_clock.name=月相时钟
 
-itemGroup.lunarnether=月球下界：延续版
+itemGroup.lunarnether=秘月下界：延续版
+
+biome.lunarnether.outrocks=外岩

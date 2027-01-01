@@ -21,11 +21,11 @@ import java.util.List;
 
 @Mod.EventBusSubscriber
 public class ModBlocks {
-    // List to keep track of all our blocks
+
     private static final List<Block> BLOCKS = new ArrayList<>();
     private static final List<Item> ITEMS = new ArrayList<>();
 
-    // Define all block instances
+
     public static Block lunarStone;
     public static Block smoothLunarStone;
     public static Block polishedLunarStone;
@@ -39,7 +39,7 @@ public class ModBlocks {
     public static Block tuff;
     public static Block rawIlmeniteBlock;
 
-    // Yeni merdiven blokları
+
     public static Block lunarStoneStairs;
     public static Block smoothLunarStoneStairs;
     public static Block polishedLunarStoneStairs;
@@ -48,14 +48,14 @@ public class ModBlocks {
     public static Block chiseledtitaniumStairs;
     public static Block cuttitaniumStairs;
 
-    // Yeni duvar blokları
+
     public static Block lunarStoneWall;
     public static Block smoothLunarStoneWall;
     public static Block polishedLunarStoneWall;
     public static Block titaniumWall;
     public static Block cuttitaniumWall;
 
-    // Yeni slab blokları
+
     public static BlockSlab lunarStoneSlab;
     public static BlockSlab lunarStoneDoubleSlab;
     public static BlockSlab smoothLunarStoneSlab;
@@ -68,7 +68,7 @@ public class ModBlocks {
     public static BlockSlab cuttitaniumDoubleSlab;
 
     public static void init() {
-        // Create all blocks
+
         lunarStone = registerBlock(new BaseBlock("lunar_stone", Material.ROCK, 1.5F, 10.0F, "pickaxe", 1, SoundType.STONE));
         smoothLunarStone = registerBlock(new BaseBlock("smooth_lunar_stone", Material.ROCK, 1.5F, 10.0F, "pickaxe", 1, SoundType.STONE));
         polishedLunarStone = registerBlock(new BaseBlock("polished_lunar_stone", Material.ROCK, 1.5F, 10.0F, "pickaxe", 1, SoundType.STONE));
@@ -82,7 +82,7 @@ public class ModBlocks {
         tuff = registerBlock(new BaseBlock("tuff", Material.ROCK, 1.5F, 6.0F, "pickaxe", 1, SoundType.STONE));
         rawIlmeniteBlock = registerBlock(new BaseBlock("raw_ilmenite_block", Material.ROCK, 3.0F, 15.0F, "pickaxe", 1, SoundType.STONE));
 
-        // Merdiven blokları oluşturma
+
         lunarStoneStairs = registerBlock(new BlockStairsBase(lunarStone.getDefaultState(), "lunar_stone_stairs"));
         smoothLunarStoneStairs = registerBlock(new BlockStairsBase(smoothLunarStone.getDefaultState(), "smooth_lunar_stone_stairs"));
         polishedLunarStoneStairs = registerBlock(new BlockStairsBase(polishedLunarStone.getDefaultState(), "polished_lunar_stone_stairs"));
@@ -91,14 +91,14 @@ public class ModBlocks {
         chiseledtitaniumStairs = registerBlock(new BlockStairsBase(chiseledtitanium.getDefaultState(), "chiseled_titanium_stairs"));
         cuttitaniumStairs = registerBlock(new BlockStairsBase(cuttitanium.getDefaultState(), "cut_titanium_stairs"));
 
-        // Duvar blokları oluşturma
+
         lunarStoneWall = registerBlock(new BlockWallBase(lunarStone, "lunar_stone_wall"));
         smoothLunarStoneWall = registerBlock(new BlockWallBase(smoothLunarStone, "smooth_lunar_stone_wall"));
         polishedLunarStoneWall = registerBlock(new BlockWallBase(polishedLunarStone, "polished_lunar_stone_wall"));
         titaniumWall = registerBlock(new BlockWallBase(titaniumBlock, "titanium_wall"));
         cuttitaniumWall = registerBlock(new BlockWallBase(cuttitanium, "cut_titanium_wall"));
 
-        // Slab blokları oluşturma
+
         lunarStoneSlab = registerBlock(new BlockSlabBase.Half("lunar_stone_slab", Material.ROCK, SoundType.STONE, 1.5F, 10.0F, "pickaxe", 1));
         lunarStoneDoubleSlab = registerBlock(new BlockSlabBase.Double("lunar_stone_double_slab", Material.ROCK, SoundType.STONE, 1.5F, 10.0F, "pickaxe", 1));
 
@@ -138,10 +138,10 @@ public class ModBlocks {
     public static void registerItemBlocks(RegistryEvent.Register<Item> event) {
         for (Block block : BLOCKS) {
             if (block instanceof BlockSlab && ((BlockSlab) block).isDouble()) {
-                // Çift slablar için item kaydetme - bunların itemi olmaz
+
                 continue;
             } else if (block instanceof BlockSlab && !((BlockSlab) block).isDouble()) {
-                // Tek slablar için ItemSlab kullanarak item kaydetme
+
                 BlockSlab singleSlab = (BlockSlab) block;
                 BlockSlab doubleSlab = findDoubleSlab(singleSlab);
                 if (doubleSlab != null) {
@@ -150,12 +150,12 @@ public class ModBlocks {
                     continue;
                 }
             }
-            // Normal bloklar ve diğer durumlar için standart ItemBlock kaydetme
+
             event.getRegistry().register(new ItemBlock(block).setRegistryName(block.getRegistryName()));
         }
     }
 
-    // Slab blokları için yardımcı metod
+
     private static BlockSlab findDoubleSlab(BlockSlab singleSlab) {
         String singleName = singleSlab.getRegistryName().toString();
         String doubleName = singleName.replace("_slab", "_double_slab");
@@ -174,7 +174,7 @@ public class ModBlocks {
     public static void registerModels(ModelRegistryEvent event) {
         for (Block block : BLOCKS) {
             if (block instanceof BlockSlab && ((BlockSlab) block).isDouble()) {
-                // Çift slabların modeli kaydetmeye gerek yok
+
                 continue;
             }
             registerModel(block);
@@ -187,3 +187,4 @@ public class ModBlocks {
                 new ModelResourceLocation(block.getRegistryName(), "inventory"));
     }
 }
+

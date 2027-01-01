@@ -40,5 +40,12 @@ tile.titanium_double_slab.name=titanium Double Slab
 tile.cut_titanium_slab.name=Cut titanium Slab
 tile.cut_titanium_double_slab.name=Cut titanium Double Slab
 item.beryllium_ingot.name=beryllium Ingot
+item.raw_ilmenite.name=Raw Ilmenite
+item.titanium_ingot.name=Titanium Ingot
+item.titanium_nugget.name=Titanium Nugget
+item.lunar_clock.name=Moon Phase Clock
 # Creative Tab
 itemGroup.lunarnether=Lunar Nether: Continued
+
+# Biomes
+biome.lunarnether.outrocks=Outrocks

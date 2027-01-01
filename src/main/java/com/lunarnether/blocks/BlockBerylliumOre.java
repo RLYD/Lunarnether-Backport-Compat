@@ -17,11 +17,15 @@ public class BlockBerylliumOre extends BaseBlock {
         super(name, material, hardness, resistance, tool, harvestLevel, sound);
     }
 
-    // Normal şekilde kırıldığında vanilla demir ingotu düşsün.
+
     @Override
     public List<ItemStack> getDrops(net.minecraft.world.IBlockAccess world, BlockPos pos, IBlockState state, int fortune) {
         List<ItemStack> drops = new ArrayList<>();
-        drops.add(new ItemStack(ModItems.BERYLLIUM_INGOT, 1));  // Normal kırma: demir ingot
+        java.util.Random rand = world instanceof net.minecraft.world.World
+                ? ((net.minecraft.world.World) world).rand : new java.util.Random();
+        int count = 1 + rand.nextInt(3 + Math.max(0, fortune));
+        drops.add(new ItemStack(ModItems.RAW_ILMENITE, count));
         return drops;
     }
 }
+

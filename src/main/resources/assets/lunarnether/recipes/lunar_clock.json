@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [" #R", "#L#", " # "],
+  "key": {
+    "#": { "item": "lunarnether:titanium_ingot" },
+    "R": { "item": "minecraft:redstone" },
+    "L": { "item": "lunarnether:lunar_stone" }
+  },
+  "result": { "item": "lunarnether:lunar_clock", "count": 1 }
+}

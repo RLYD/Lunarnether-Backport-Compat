@@ -11,6 +11,6 @@
     "credits": "Original Lunar Nether by Xbxbxb123. 1.12.2 backport by Arduino Ali. Continuation and compatibility fixes by Fuskirby.",
     "logoFile": "",
     "screenshots": [],
-    "dependencies": []
+    "dependencies": ["nether_api"]
   }
 ]

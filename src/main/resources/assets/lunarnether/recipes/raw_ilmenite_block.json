@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["###", "###", "###"],
+  "key": { "#": { "item": "lunarnether:raw_ilmenite" } },
+  "result": { "item": "lunarnether:raw_ilmenite_block", "count": 1 }
+}

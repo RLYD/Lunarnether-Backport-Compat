@@ -1,5 +1,6 @@
 package com.lunarnether.mixin;
 
+import com.lunarnether.gen.LunarHeight;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.SoundEvent;
@@ -14,12 +15,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(World.class)
 public class NetherSoundMixin {
 
-    private static final int MAX_GHAST_SOUND_HEIGHT = 126; // Bu yükseklikten sonra ghast sesleri kesilecek
+    private static final int MAX_GHAST_SOUND_HEIGHT = 126;
 
-    /**
-     * World'daki ses oynatma fonksiyonuna injection yaparak,
-     * belirli bir yüksekliğin üzerinde Ghast seslerini engeller.
-     */
+
     @Inject(method = "playSound(Lnet/minecraft/entity/player/EntityPlayer;DDDLnet/minecraft/util/SoundEvent;Lnet/minecraft/util/SoundCategory;FF)V",
             at = @At("HEAD"),
             cancellable = true)
@@ -28,17 +26,14 @@ public class NetherSoundMixin {
                                                float volume, float pitch, CallbackInfo ci) {
         World world = (World)(Object)this;
 
-        // Sadece Nether'da işlem yapıyoruz
-        if (world.provider.getDimension() == -1) {
-            // Eğer ses konumu 127'den yüksekse ve ses kategorisi HOSTILE veya AMBIENT ise
-            if (y > MAX_GHAST_SOUND_HEIGHT) {
-                // Ghast seslerini kontrol et (ses olayının registryName'inde "ghast" geçiyorsa)
-                String soundName = soundIn.getRegistryName().toString();
-                if (soundName.contains("ghast") || soundName.contains("entity.ghast")) {
-                    ci.cancel(); // Sesi iptal et, oynatma
-                }
+
+        if (LunarHeight.isLunarPos(world, x, y, z)) {
+            String soundName = soundIn.getRegistryName() == null ? "" : soundIn.getRegistryName().toString();
+            if (soundName.contains("ghast")) {
+                ci.cancel();
             }
         }
     }
 
 }
+

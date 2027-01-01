@@ -11,6 +11,6 @@ public class BlockStairsBase extends BlockStairs {
         this.setTranslationKey(name);
         this.setRegistryName(name);
         this.setCreativeTab(CreativeTabLunarNether.LUNAR_NETHER_TAB);
-        this.useNeighborBrightness = true; // Merdivenler için parlaklık ayarı
+        this.useNeighborBrightness = true;
     }
 }

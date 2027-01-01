@@ -29,7 +29,7 @@ public abstract class BlockSlabBase extends BlockSlab {
         }
 
         setDefaultState(blockState);
-        setTranslationKey(name);  // Changed from setUnlocalizedName
+        setTranslationKey(name);
         setRegistryName(name);
         setHardness(hardness);
         setResistance(resistance);
@@ -50,8 +50,8 @@ public abstract class BlockSlabBase extends BlockSlab {
     }
 
     @Override
-    public String getTranslationKey(int meta) {  // Changed from getUnlocalizedName
-        return this.getTranslationKey();  // Changed from getUnlocalizedName
+    public String getTranslationKey(int meta) {
+        return this.getTranslationKey();
     }
 
     @Override
@@ -65,7 +65,7 @@ public abstract class BlockSlabBase extends BlockSlab {
     }
 
     @Override
-    public abstract boolean isDouble();  // Made abstract to force implementation
+    public abstract boolean isDouble();
 
     @Override
     public final IBlockState getStateFromMeta(int meta) {
@@ -107,7 +107,7 @@ public abstract class BlockSlabBase extends BlockSlab {
         }
     }
 
-    // Half and Double slab subclasses
+
     public static class Half extends BlockSlabBase {
         public Half(String name, Material material, SoundType sound, float hardness, float resistance, String tool, int harvestLevel) {
             super(name, material, sound, hardness, resistance, tool, harvestLevel);
