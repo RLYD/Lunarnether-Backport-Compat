@@ -20,7 +20,7 @@ public final class LunarTerrainGenerator {
 
     private static final int MAX_RAISE = 48;
 
-    private static final int MAX_DEPRESSION = 12;
+    private static final int MAX_DEPRESSION = 3;
 
     private static final int CEILING_THICKNESS = 5;
 
@@ -29,7 +29,7 @@ public final class LunarTerrainGenerator {
     private static final double PERLIN_SCALE = 0.25D;
 
 
-    private static final double PERLIN_AMPLITUDE = 16.0D;
+    private static final double PERLIN_AMPLITUDE = 0.25D;
     private static final double CRATER_CHANCE = 0.007D;
     private static final int MIN_CRATER_RADIUS = 3;
     private static final int MAX_CRATER_RADIUS = 12;
@@ -709,4 +709,3 @@ public final class LunarTerrainGenerator {
         return seed;
     }
 }
-

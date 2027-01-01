@@ -25,7 +25,7 @@ public class LunarNether {
 
     public static final String MODID = "lunarnether";
     public static final String NAME = "Lunar Nether";
-    public static final String VERSION = "1.1";
+    public static final String VERSION = "1.1.1";
 
     public static Logger logger;
 
@@ -37,8 +37,6 @@ public class LunarNether {
 
         Mixins.addConfiguration("mixins.lunarnether.json");
         logger.info("Lunar Nether Load Mixins.");
-
-
     }
 
     @EventHandler

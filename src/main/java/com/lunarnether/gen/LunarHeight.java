@@ -6,7 +6,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 
-import java.util.Arrays;
 
 
 public final class LunarHeight {
@@ -62,38 +61,24 @@ public final class LunarHeight {
         if (chunk == null) {
             return fallback;
         }
-        int[] tops = new int[(16 / SAMPLE_STEP) * (16 / SAMPLE_STEP)];
-        int idx = 0;
+        int ceiling = -1;
         for (int sx = 0; sx < 16; sx += SAMPLE_STEP) {
             for (int sz = 0; sz < 16; sz += SAMPLE_STEP) {
-                int top = -1;
-                for (int y = 255; y >= 0; y--) {
+                for (int y = world.getActualHeight() - 1; y >= 63; y--) {
                     IBlockState state = chunk.getBlockState(sx, y, sz);
-                    if (state.getBlock() == net.minecraft.init.Blocks.AIR) {
-                        continue;
+                    if (state.getBlock() == net.minecraft.init.Blocks.BEDROCK) {
+                        if (y > ceiling) {
+                            ceiling = y;
+                        }
+                        break;
                     }
-                    if (LunarTerrainGenerator.isLunarBlock(state)) {
-
-                        top = y + 1;
-                    } else if (state.getBlock() == net.minecraft.init.Blocks.BEDROCK && top == -1) {
-
-                        top = y + 1;
-                    }
-                    break;
-                }
-                if (top > 0) {
-                    tops[idx++] = top;
                 }
             }
         }
-        if (idx == 0) {
+        if (ceiling < 0) {
             return fallback;
         }
-        int[] valid = Arrays.copyOf(tops, idx);
-        Arrays.sort(valid);
-
-
-        return valid[0];
+        return ceiling + 1;
     }
 
 
@@ -107,4 +92,3 @@ public final class LunarHeight {
         return y >= start;
     }
 }
-
